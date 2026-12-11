@@ -483,6 +483,10 @@ module.exports = grammar({
   ],
 
   conflicts: $ => [
+    // 'val' name ',' name • ':' — a multi-pattern definition head competes with the multi-name declaration head until ',' or '=' disambiguates.
+    [$.val_declaration, $.identifiers, $._comma_definition_pattern],
+    [$.val_declaration, $._comma_definition_pattern],
+    [$._comma_definition_pattern, $.identifiers],
     // '['  'enum'  ':'  '{'  'enum'  •  … — under a context bound's brace,
     // `enum` opens a definition or reads as a type name until the next token.
     [$.enum_definition, $._type_identifier],
@@ -567,8 +571,6 @@ module.exports = grammar({
     [$._class_constructor],
     // 'enum'  _class_constructor  '{'  'case'  operator_identifier  _full_enum_def_repeat1  •  _automatic_semicolon  …
     [$._full_enum_def],
-    // _start_val  identifier  ','  identifier  •  ':'  …
-    [$.identifiers, $.val_declaration],
     // 'enum'  operator_identifier  _automatic_semicolon  '('  ')'  •  ':'  …
     [$.class_parameters],
     // 'for'  operator_identifier  ':'  _annotated_type  •  ':'  …
@@ -1201,7 +1203,18 @@ module.exports = grammar({
     val_definition: $ =>
       seq(
         $._start_val,
-        field("pattern", choice($._definition_pattern, $.identifiers)),
+        // PatDef takes a comma-separated pattern list; a name-only list
+        // keeps its identifiers node.
+        field(
+          "pattern",
+          choice(
+            prec.dynamic(1, $.identifiers),
+            seq(
+              $._definition_pattern,
+              repeat(seq(",", $._comma_definition_pattern)),
+            ),
+          ),
+        ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._indentable_expression),
@@ -1229,7 +1242,18 @@ module.exports = grammar({
     var_definition: $ =>
       seq(
         $._start_var,
-        field("pattern", choice($._definition_pattern, $.identifiers)),
+        // PatDef takes a comma-separated pattern list; a name-only list
+        // keeps its identifiers node.
+        field(
+          "pattern",
+          choice(
+            prec.dynamic(1, $.identifiers),
+            seq(
+              $._definition_pattern,
+              repeat(seq(",", $._comma_definition_pattern)),
+            ),
+          ),
+        ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._indentable_expression),
@@ -2045,6 +2069,26 @@ module.exports = grammar({
         $.alternative_pattern,
         $.typed_pattern,
         $.repeat_pattern,
+      ),
+
+    // Elements after the first comma in a definition pattern list: Scala 2
+    // parses each one as Pattern2, so an unparenthesized infix pattern is allowed.
+    _comma_definition_pattern: $ =>
+      choice(
+        $._identifier,
+        $.stable_identifier,
+        $.interpolated_string_expression,
+        $.capture_pattern,
+        $.tuple_pattern,
+        $.named_tuple_pattern,
+        $.case_class_pattern,
+        $.infix_pattern,
+        $.given_pattern,
+        $.quote_expression,
+        $.literal,
+        $.unit,
+        $.wildcard,
+        $.xml_pattern,
       ),
 
     // SLS 4.1: the pattern of a val/var definition is a Pattern2, so no

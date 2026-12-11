@@ -3872,3 +3872,81 @@ object O:
           (type_identifier))
         (derives_clause
           (type_identifier))))))
+
+================================================================================
+Comma-separated patterns in val definitions
+================================================================================
+
+val a, List(b) = List(1, 2)
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (val_definition
+    pattern: (identifier)
+    pattern: (case_class_pattern
+      type: (type_identifier)
+      pattern: (identifier))
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (integer_literal)
+        (integer_literal)))))
+
+================================================================================
+Comma-separated patterns in var definitions
+================================================================================
+
+var e, List(f) = List(1, 2)
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (var_definition
+    pattern: (identifier)
+    pattern: (case_class_pattern
+      type: (type_identifier)
+      pattern: (identifier))
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (integer_literal)
+        (integer_literal)))))
+
+================================================================================
+Comma-separated names keep the identifiers node
+================================================================================
+
+val a, b = (1, 2)
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (val_definition
+    pattern: (identifiers
+      (identifier)
+      (identifier))
+    value: (tuple_expression
+      (integer_literal)
+      (integer_literal))))
+
+================================================================================
+Infix pattern after a comma in a val definition
+================================================================================
+
+val whole, head :: tail = List(1, 2)
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (val_definition
+    pattern: (identifier)
+    pattern: (infix_pattern
+      left: (identifier)
+      operator: (operator_identifier)
+      right: (identifier))
+    value: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (integer_literal)
+        (integer_literal)))))
