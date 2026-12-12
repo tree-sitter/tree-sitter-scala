@@ -3877,76 +3877,194 @@ object O:
 Comma-separated patterns in val definitions
 ================================================================================
 
-val a, List(b) = List(1, 2)
+object O {
+  val a, List(b) = List(1, 2)
+}
 
 --------------------------------------------------------------------------------
 
 (compilation_unit
-  (val_definition
-    pattern: (identifier)
-    pattern: (case_class_pattern
-      type: (type_identifier)
-      pattern: (identifier))
-    value: (call_expression
-      function: (identifier)
-      arguments: (arguments
-        (integer_literal)
-        (integer_literal)))))
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifier)
+        pattern: (case_class_pattern
+          type: (type_identifier)
+          pattern: (identifier))
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)
+            (integer_literal)))))))
 
 ================================================================================
 Comma-separated patterns in var definitions
 ================================================================================
 
-var e, List(f) = List(1, 2)
+object O {
+  var e, List(f) = List(1, 2)
+}
 
 --------------------------------------------------------------------------------
 
 (compilation_unit
-  (var_definition
-    pattern: (identifier)
-    pattern: (case_class_pattern
-      type: (type_identifier)
-      pattern: (identifier))
-    value: (call_expression
-      function: (identifier)
-      arguments: (arguments
-        (integer_literal)
-        (integer_literal)))))
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (var_definition
+        pattern: (identifier)
+        pattern: (case_class_pattern
+          type: (type_identifier)
+          pattern: (identifier))
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)
+            (integer_literal)))))))
 
 ================================================================================
 Comma-separated names keep the identifiers node
 ================================================================================
 
-val a, b = (1, 2)
+object O {
+  val a, b = (1, 2)
+}
 
 --------------------------------------------------------------------------------
 
 (compilation_unit
-  (val_definition
-    pattern: (identifiers
-      (identifier)
-      (identifier))
-    value: (tuple_expression
-      (integer_literal)
-      (integer_literal))))
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifiers
+          (identifier)
+          (identifier))
+        value: (tuple_expression
+          (integer_literal)
+          (integer_literal))))))
 
 ================================================================================
 Infix pattern after a comma in a val definition
 ================================================================================
 
-val whole, head :: tail = List(1, 2)
+object O {
+  val whole, head :: tail = List(1, 2)
+}
 
 --------------------------------------------------------------------------------
 
 (compilation_unit
-  (val_definition
-    pattern: (identifier)
-    pattern: (infix_pattern
-      left: (identifier)
-      operator: (operator_identifier)
-      right: (identifier))
-    value: (call_expression
-      function: (identifier)
-      arguments: (arguments
-        (integer_literal)
-        (integer_literal)))))
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifier)
+        pattern: (infix_pattern
+          left: (identifier)
+          operator: (operator_identifier)
+          right: (identifier))
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)
+            (integer_literal)))))))
+
+================================================================================
+Three comma-separated patterns in a val definition
+================================================================================
+
+object O {
+  val a, b, List(c) = List(1)
+}
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifier)
+        pattern: (identifier)
+        pattern: (case_class_pattern
+          type: (type_identifier)
+          pattern: (identifier))
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)))))))
+
+================================================================================
+Comma-separated patterns starting with a non-name pattern
+================================================================================
+
+object O {
+  val List(a), b = List(1)
+}
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (case_class_pattern
+          type: (type_identifier)
+          pattern: (identifier))
+        pattern: (identifier)
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)))))))
+
+================================================================================
+Comma-separated patterns with a type
+================================================================================
+
+object O {
+  val a, List(b): List[Int] = List(1)
+}
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifier)
+        pattern: (case_class_pattern
+          type: (type_identifier)
+          pattern: (identifier))
+        type: (generic_type
+          type: (type_identifier)
+          type_arguments: (type_arguments
+            (type_identifier)))
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer_literal)))))))
+
+================================================================================
+Comma-separated names with a type keep the identifiers node
+================================================================================
+
+object O {
+  val a, b: Int = 1
+}
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (object_definition
+    name: (identifier)
+    body: (template_body
+      (val_definition
+        pattern: (identifiers
+          (identifier)
+          (identifier))
+        type: (type_identifier)
+        value: (integer_literal)))))
