@@ -483,6 +483,12 @@ module.exports = grammar({
   ],
 
   conflicts: $ => [
+    // 'val'  identifier  ','  identifier  •  ':'  …
+    [$.val_declaration, $.identifiers, $._definition_pattern_list],
+    // 'val'  identifier  ','  operator_identifier  •  ':'  …
+    [$.val_declaration, $._definition_pattern_list],
+    // 'val'  identifier  ','  identifier  •  '='  …
+    [$._definition_pattern_list, $.identifiers],
     // '['  'enum'  ':'  '{'  'enum'  •  … — under a context bound's brace,
     // `enum` opens a definition or reads as a type name until the next token.
     [$.enum_definition, $._type_identifier],
@@ -567,8 +573,6 @@ module.exports = grammar({
     [$._class_constructor],
     // 'enum'  _class_constructor  '{'  'case'  operator_identifier  _full_enum_def_repeat1  •  _automatic_semicolon  …
     [$._full_enum_def],
-    // _start_val  identifier  ','  identifier  •  ':'  …
-    [$.identifiers, $.val_declaration],
     // 'enum'  operator_identifier  _automatic_semicolon  '('  ')'  •  ':'  …
     [$.class_parameters],
     // 'for'  operator_identifier  ':'  _annotated_type  •  ':'  …
@@ -1201,7 +1205,13 @@ module.exports = grammar({
     val_definition: $ =>
       seq(
         $._start_val,
-        field("pattern", choice($._definition_pattern, $.identifiers)),
+        // PatDef takes a comma-separated pattern list; a name-only list
+        // keeps its identifiers node.
+        choice(
+          prec.dynamic(1, field("pattern", $.identifiers)),
+          field("pattern", $._definition_pattern),
+          $._definition_pattern_list,
+        ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._indentable_expression),
@@ -1229,7 +1239,13 @@ module.exports = grammar({
     var_definition: $ =>
       seq(
         $._start_var,
-        field("pattern", choice($._definition_pattern, $.identifiers)),
+        // PatDef takes a comma-separated pattern list; a name-only list
+        // keeps its identifiers node.
+        choice(
+          prec.dynamic(1, field("pattern", $.identifiers)),
+          field("pattern", $._definition_pattern),
+          $._definition_pattern_list,
+        ),
         optional(seq(":", field("type", $._type))),
         "=",
         field("value", $._indentable_expression),
@@ -2045,6 +2061,14 @@ module.exports = grammar({
         $.alternative_pattern,
         $.typed_pattern,
         $.repeat_pattern,
+      ),
+
+    // A separate rule on purpose. Writing the per-element fields directly in
+    // val_definition and var_definition costs several hundred parse states.
+    _definition_pattern_list: $ =>
+      seq(
+        field("pattern", $._definition_pattern),
+        repeat1(seq(",", field("pattern", $._definition_pattern))),
       ),
 
     // SLS 4.1: the pattern of a val/var definition is a Pattern2, so no
