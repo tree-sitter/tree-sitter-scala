@@ -2787,21 +2787,33 @@
           "name": "_start_val"
         },
         {
-          "type": "FIELD",
-          "name": "pattern",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "FIELD",
+                "name": "pattern",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifiers"
+                }
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "pattern",
+              "content": {
                 "type": "SYMBOL",
                 "name": "_definition_pattern"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "identifiers"
               }
-            ]
-          }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_definition_pattern_list"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -2998,21 +3010,33 @@
           "name": "_start_var"
         },
         {
-          "type": "FIELD",
-          "name": "pattern",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "FIELD",
+                "name": "pattern",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifiers"
+                }
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "pattern",
+              "content": {
                 "type": "SYMBOL",
                 "name": "_definition_pattern"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "identifiers"
               }
-            ]
-          }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_definition_pattern_list"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -6973,6 +6997,39 @@
         {
           "type": "SYMBOL",
           "name": "repeat_pattern"
+        }
+      ]
+    },
+    "_definition_pattern_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "pattern",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_definition_pattern"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "FIELD",
+                "name": "pattern",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_definition_pattern"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -14624,6 +14681,19 @@
   ],
   "conflicts": [
     [
+      "val_declaration",
+      "identifiers",
+      "_definition_pattern_list"
+    ],
+    [
+      "val_declaration",
+      "_definition_pattern_list"
+    ],
+    [
+      "_definition_pattern_list",
+      "identifiers"
+    ],
+    [
       "enum_definition",
       "_type_identifier"
     ],
@@ -14812,10 +14882,6 @@
     ],
     [
       "_full_enum_def"
-    ],
-    [
-      "identifiers",
-      "val_declaration"
     ],
     [
       "class_parameters"
