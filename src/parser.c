@@ -1001920,7 +1001920,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_scala(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 26,
-      .patch_version = 15,
+      .patch_version = 16,
     },
   };
   return &language;
