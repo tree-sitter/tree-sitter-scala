@@ -2192,8 +2192,16 @@ module.exports = grammar({
     // multiplying out their operand alternatives in the parse table, so every
     // rule admitting these three forms must go through it (a direct sibling
     // reference would reintroduce a competing unit reduction).
+    // Match is InfixExpr (Scala 3 syntax: InfixExpr MatchClause still
+    // produces an InfixExpr), so a match expression can be the left or right
+    // operand of a further infix/postfix operator (issue #713).
     _infix_operand: $ =>
-      choice($.infix_expression, $.prefix_expression, $._simple_expression),
+      choice(
+        $.infix_expression,
+        $.prefix_expression,
+        $._simple_expression,
+        $.match_expression,
+      ),
 
     /**
      *  SimpleExpr        ::=  SimpleRef
