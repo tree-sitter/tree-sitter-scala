@@ -3971,6 +3971,42 @@ object A {
             (type_identifier)))))))
 
 ================================================================================
+Infix operator after a match expression
+================================================================================
+
+val hello = xs match {
+  case Nil => "empty"
+} startsWith "empty"
+
+val n = xs match { case Nil => 1 } + 2
+
+--------------------------------------------------------------------------------
+
+(compilation_unit
+  (val_definition
+    (identifier)
+    (infix_expression
+      (match_expression
+        (identifier)
+        (case_block
+          (case_clause
+            (identifier)
+            (string))))
+      (identifier)
+      (string)))
+  (val_definition
+    (identifier)
+    (infix_expression
+      (match_expression
+        (identifier)
+        (case_block
+          (case_clause
+            (identifier)
+            (integer_literal))))
+      (operator_identifier)
+      (integer_literal))))
+
+================================================================================
 Ascribed match expression (`}: @unchecked`)
 ================================================================================
 
